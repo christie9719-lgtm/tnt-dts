@@ -1,162 +1,90 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>系籃數據簿</title>
-<meta name="claude:search" content="籃球隊比賽數據紀錄網頁。擁有者可新增與修改球員和比賽,隊友可查看場均、命中率與各場紀錄。深藍記分板搭配橘色的版面。也可稱為籃球記錄表或 box score。">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#eef1f6;--card:#fff;--ink:#14213d;--dim:#566078;--line:#d5dae5;--ball:#c2500f;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1729;--card:#19233b;--ink:#eef1f8;--dim:#a5aec4;--line:#303c5a;--ball:#ff8a3d;--on:#14213d}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1729;--card:#19233b;--ink:#eef1f8;--dim:#a5aec4;--line:#303c5a;--ball:#ff8a3d;--on:#14213d}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",sans-serif}
-main{max-width:900px;margin:auto;padding:16px}
-h1{margin:0 0 8px;border-bottom:4px solid var(--ball);font-size:1.8rem}
-h2{font-size:1.15rem}
-nav{display:flex;gap:8px;margin:12px 0}
-button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
-button{cursor:pointer}
-button.on,button.go{background:var(--ball);border-color:var(--ball);color:var(--on);font-weight:700}
-.scroll{overflow-x:auto;background:var(--card);border-radius:8px;margin-bottom:12px}
-table{border-collapse:collapse;width:100%;white-space:nowrap}
-th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
-th{color:var(--dim);font-size:.85rem}
-td{font-family:"Barlow Condensed",sans-serif;font-size:1.15rem}
-td input{width:3.4rem}
-td button{font-size:.85rem}
-.score{font:700 2rem "Barlow Condensed",sans-serif}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-#msg{color:var(--ball);font-weight:700}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TNT｜國立臺灣海洋大學運輸科學系系籃數據中心</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --panel: #141418;
+      --panel-2: #1c1c22;
+      --border: #2a2a32;
+      --gold: #facc15;
+      --gold-dim: rgba(250, 204, 21, 0.14);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --win: #22c55e;
+      --loss: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Noto Sans TC", sans-serif;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(11, 11, 13, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.04em; }
+    .badge { background: var(--gold); color: #0b0b0d; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 900; }
+    select, input, button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 14px;
+    }
+    button { cursor: pointer; }
+    button.primary { background: var(--gold); color: #0b0b0d; border-color: var(--gold); font-weight: 700; }
+    button.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: #7f1d1d; }
+    nav { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
+    .tab { background: transparent; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+    .tab.active { background: var(--gold-dim); color: var(--gold); border-color: var(--gold); font-weight: 700; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 12px; }
+    .kpi-label { color: var(--muted); font-size: 12px; }
+    .kpi-val { font-size: 28px; font-weight: 800; color: var(--gold); margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    .num-input { width: 64px; padding: 6px; text-align: center; }
+    .win { color: var(--win); font-weight: 700; }
+    .loss { color: var(--loss); font-weight: 700; }
+    .row-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 12px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .dot-on { background: var(--win); }
+    .dot-off { background: var(--muted); }
+    .hide { display: none !important; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 380px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 28px 16px 36px;
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
 </head>
 <body>
-<main>
-<h1>系籃數據簿</h1>
-<nav></nav>
-<p id="msg" role="status">資料載入中…</p>
-<div id="view"></div>
-</main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-// ===== 只需要改這兩個地方 =====
-const firebaseConfig = {
-  apiKey: "AIzaSyAma1hBEOtFVdJC6qRq2-dwwvVjrHMJRpM",
-  authDomain: "tnt-dts-basketball.firebaseapp.com",
-  projectId: "tnt-dts-basketball",
-  appId: "1:741298614486:web:b5189ea705b2ffe1991977"
-};
-const OWNER_EMAIL = "christie9719@gmail.com";
-// ==============================
-const $=s=>document.querySelector(s);
-const FIELDS=[['m2','2分進'],['a2','2分投'],['m3','3分進'],['a3','3分投'],['ftm','罰球進'],['fta','罰球投'],['reb','籃板'],['ast','助攻'],['stl','抄截'],['blk','阻攻'],['to','失誤'],['pf','犯規']];
-let db,owner=false,players=[],games=[],tab='stats',editing=false,ready={};
-
-function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e}
-const btn=(t,fn,cls='')=>el('button',{type:'button',textContent:t,className:cls,onclick:fn});
-const table=(head,rows)=>el('div',{className:'scroll'},el('table',{},el('tr',{},...head.map(h=>el('th',{textContent:h}))),...rows.map(r=>el('tr',{},...r.map(c=>c instanceof Node?el('td',{},c):el('td',{textContent:c}))))));
-const pts=s=>2*(s.m2||0)+3*(s.m3||0)+(s.ftm||0);
-const pct=(m,a)=>a?Math.round(m/a*100)+'%':'–';
-const pname=id=>{const p=players.find(p=>p.id===id);return p?`#${p.num} ${p.name}`:'已移除球員'};
-const total=g=>Object.values(g.stats||{}).reduce((n,s)=>n+pts(s),0);
-async function save(fn){try{$('#msg').textContent='儲存中…';await fn();$('#msg').textContent='已儲存';return true}catch(e){$('#msg').textContent='儲存失敗,請檢查網路後再試一次';return false}}
-function confirmBtn(t,fn){const b=btn(t,()=>{if(b.dataset.ok)return fn();b.dataset.ok=1;b.textContent='再按一次確認刪除'});return b}
-function go(t){tab=t;editing=false;$('#msg').textContent='';render()}
-
-function render(){
-  $('nav').replaceChildren(...[['stats','球員統計'],['games','比賽紀錄'],['players','球員名單']].map(([k,t])=>btn(t,()=>go(k),k===tab?'on':'')));
-  if(editing)return;
-  const v=$('#view');v.replaceChildren();
-  if(tab==='stats'){
-    const rows=players.map(p=>{
-      const list=games.map(g=>g.stats?.[p.id]).filter(Boolean),n=list.length;
-      const sum=k=>list.reduce((t,s)=>t+(s[k]||0),0),all=list.reduce((t,s)=>t+pts(s),0);
-      const avg=x=>n?(x/n).toFixed(1):'–';
-      return {score:n?all/n:-1,cells:[pname(p.id),n,avg(all),avg(sum('reb')),avg(sum('ast')),avg(sum('stl')),avg(sum('blk')),avg(sum('to')),avg(sum('pf')),pct(sum('m2')+sum('m3'),sum('a2')+sum('a3')),pct(sum('m3'),sum('a3')),pct(sum('ftm'),sum('fta'))]};
-    }).sort((a,b)=>b.score-a.score);
-    v.append(el('h2',{textContent:'場均數據(依得分排序)'}),rows.length?table(['球員','場次','得分','籃板','助攻','抄截','阻攻','失誤','犯規','投籃%','三分%','罰球%'],rows.map(r=>r.cells)):el('p',{textContent:'還沒有球員。先到「球員名單」新增。'}));
-  }else if(tab==='games'){
-    if(owner)v.append(btn('新增比賽',()=>gameForm(),'go'));
-    if(!games.length)v.append(el('p',{textContent:'還沒有比賽紀錄。'}));
-    for(const g of [...games].sort((a,b)=>b.date.localeCompare(a.date))){
-      v.append(el('h2',{textContent:`${g.date} 對 ${g.opp}`}),el('div',{className:'score',textContent:`${total(g)} : ${g.oppScore}`}),
-        table(['球員','得分',...FIELDS.map(f=>f[1])],Object.entries(g.stats||{}).map(([id,s])=>[pname(id),pts(s),...FIELDS.map(f=>s[f[0]]||0)])));
-      if(owner)v.append(el('div',{className:'row'},btn('修改這場',()=>gameForm(g)),confirmBtn('刪除這場',()=>save(()=>db.doc('games/'+g.id).delete()))));
-    }
-  }else{
-    let editId=null;
-    const num=el('input',{placeholder:'背號',inputMode:'numeric',size:5}),name=el('input',{placeholder:'姓名',size:10});
-    const add=btn('新增球員',async()=>{
-      if(!name.value.trim())return $('#msg').textContent='請輸入姓名';
-      const data={num:num.value.trim(),name:name.value.trim()},id=editId||'p'+Date.now();
-      if(await save(()=>db.doc('players/'+id).set(data))){editing=false;render()}
-    },'go');
-    num.oninput=name.oninput=()=>editing=true;
-    if(owner)v.append(el('div',{className:'row'},num,name,add));
-    v.append(table(['球員',''],players.map(p=>[pname(p.id),owner?el('span',{},
-      btn('修改',()=>{editing=true;editId=p.id;num.value=p.num;name.value=p.name;add.textContent='儲存修改'}),' ',
-      games.some(g=>g.stats?.[p.id])?null:confirmBtn('刪除',()=>save(()=>db.doc('players/'+p.id).delete()))):''])));
-  }
-}
-
-function gameForm(g){
-  if(!players.length)return $('#msg').textContent='請先到「球員名單」新增球員';
-  editing=true;$('#msg').textContent='';
-  const date=el('input',{type:'date',value:g?.date||new Date().toLocaleDateString('sv')});
-  const opp=el('input',{placeholder:'對手',value:g?.opp||''}),os=el('input',{type:'number',min:0,placeholder:'對手得分',value:g?.oppScore??''});
-  const rows=players.map(p=>{
-    const s=g?.stats?.[p.id];
-    const played=el('input',{type:'checkbox',checked:!!s});
-    const inputs=FIELDS.map(([k])=>el('input',{type:'number',min:0,inputMode:'numeric',value:s?.[k]||'',oninput:()=>played.checked=true}));
-    return {p,played,inputs};
-  });
-  const submit=async()=>{
-    const stats={};
-    for(const r of rows){
-      if(!r.played.checked)continue;
-      const s=Object.fromEntries(FIELDS.map(([k],i)=>[k,Math.max(0,Math.floor(+r.inputs[i].value||0))]));
-      if(s.m2>s.a2||s.m3>s.a3||s.ftm>s.fta)return $('#msg').textContent=`${r.p.name}:進球數不能大於出手數`;
-      stats[r.p.id]=s;
-    }
-    if(!date.value||!opp.value.trim()||os.value===''||!Object.keys(stats).length)return $('#msg').textContent='請填日期、對手、對手得分,並至少勾選一位上場球員';
-    const id=g?.id||'g'+Date.now();
-    if(await save(()=>db.doc('games/'+id).set({date:date.value,opp:opp.value.trim(),oppScore:+os.value,stats}))){editing=false;render()}
-  };
-  $('#view').replaceChildren(
-    el('h2',{textContent:g?'修改比賽':'新增比賽'}),
-    el('div',{className:'row'},date,opp,os),
-    el('p',{textContent:'勾選有上場的球員,空格代表 0。得分會自動計算。表格可左右滑動。'}),
-    table(['球員','上場',...FIELDS.map(f=>f[1])],rows.map(r=>[pname(r.p.id),r.played,...r.inputs])),
-    el('div',{className:'row'},btn('儲存比賽',submit,'go'),btn('取消',()=>go('games'))));
-}
-
-(()=>{
-  if(firebaseConfig.apiKey.startsWith('貼上')){$('#msg').textContent='尚未設定 Firebase,請先填入 firebaseConfig';return}
-  firebase.initializeApp(firebaseConfig);
-  db=firebase.firestore();
-  const auth=firebase.auth();
-  const login=btn('管理者登入',()=>auth.currentUser?auth.signOut():auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>$('#msg').textContent='登入失敗,請再試一次'));
-  $('h1').after(login);
-  auth.onAuthStateChanged(u=>{
-    owner=u?.email===OWNER_EMAIL;
-    login.textContent=u?'登出':'管理者登入';
-    $('#msg').textContent=u&&!owner?'這個帳號只能查看':'';
-    editing=false;render();
-  });
-  render();
-  const watch=(name,set)=>db.collection(name).onSnapshot(q=>{
-    set(q.docs.map(d=>({id:d.id,...d.data()})));
-    ready[name]=1;
-    if(ready.players&&ready.games&&$('#msg').textContent==='資料載入中…')$('#msg').textContent='';
-    render();
-  },()=>$('#msg').textContent='讀取資料失敗,請重新整理');
-  watch('players',x=>players=x.sort((a,b)=>a.num-b.num));
-  watch('games',x=>games=x);
-})();
-</script>
-</body>
-</html>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <span class="badge">TNT</span>
+          <div>
+            <div>運輸科學系系籃數據中心</div>
+            <div class="muted" style="font-size:11px; font-weight:500;">國立臺灣海洋大學 · NTOU
