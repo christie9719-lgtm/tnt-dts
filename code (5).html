@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TNT 系籃數據紀錄｜NTOU DTS</title>
+  <style>
+    :root {
+      --bg: #0f0f11;
+      --panel: #18181c;
+      --panel-2: #222228;
+      --text: #f4f4f6;
+      --muted: #a1a1aa;
+      --accent: #facc15;
+      --accent-dark: #eab308;
+      --border: #2e2e36;
+      --win: #22c55e;
+      --loss: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 15, 17, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      background: var(--accent);
+      color: #111;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-dark); }
+    button.danger { background: #3f1d22; border-color: #7f1d1d; color: #fca5a5; }
+    button.ghost { background: transparent; border-color: var(--border); }
+    main { max-width: 1480px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab.active { background: var(--accent); color: #111; border-color: var(--accent); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card .label { color: var(--muted); font-size: 12px; }
+    .card .val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--accent); }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .subbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .subbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-block;
+      background: #27272f;
+      color: var(--accent);
+      border: 1px solid #3f3f4d;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-event {
+      background: #232116;
+      color: #fde047;
+      border-color: #713f12;
+      margin-left: 4px;
+    }
+    .pill-gp {
+      background: #1d2633;
+      color: #93c5fd;
+      border-color: #1e3a8a;
+      margin-left: 6px;
+    }
+    .pill-dnp {
+      background: #27272a;
+      color: #a1a1aa;
+      border-color: #3f3f46;
+      margin-left: 6px;
+    }
+    .rank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .rank-card {
+      background: #131317;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .rank-card h4 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #26262e;
+      font-size: 13px;
+    }
+    .rank-item:last-child { border-bottom: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    th { color: var(--accent); font-weight: 700; }
+    td.left, th.left { text-align: left; }
+    .win { color: var(--win); font-weight: 700; }
+    .loss { color: var(--loss); font-weight: 700; }
+    .row-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .row-grid label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+    .num-mini { width: 56px; padding: 6px 4px; text-align: center; }
+    .input-inline { min-width: 180px; }
+    .err { color: #f87171; font-size: 13px; margin-top: 8px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; width: 100%; max-width: 420px; display: grid; gap: 12px;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .hidden { display: none !important; }
+    .game-detail { background: #131317; padding: 12px; border-radius: 8px; margin-top: 8px; }
+    .warn-cell { outline: 2px solid var(--loss); }
+    .section-title { margin: 18px 0 8px; font-size: 15px; color: var(--accent); font-weight: 700; }
+    tr.dnp-row { opacity: 0.48; }
+    tr.dnp-row input.num-mini { background: #141418; pointer-events: none; }
+    input[type="checkbox"].play-chk { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge">TNT</span>
+      <div>
+        <div style="font-weight:800;">國立臺灣海洋大學運輸科學系系籃</div>
+        <div class="muted" id="authStatus">尚未登入（唯讀模式）</div>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="seasonSelect"></select>
+      <select id="eventFilterSelect"></select>
+      <button id="openLoginBtn" class="primary">管理員登入</button>
+      <button id="logoutBtn" class="hidden">登出</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">賽季總覽</button>
+      <button class="tab" data-tab="games">比賽紀錄</button>
+      <button class="tab" data-tab="players">球員數據</button>
+      <button class="tab" data-tab="leaders">個人數據與排名</button>
+      <button class="tab auth-only hidden" data-tab="entry">賽後登錄</button>
+      <button class="tab auth-only hidden" data-tab="roster">名單與賽事</button>
+    </div>
+
+    <!-- 總覽 -->
+    <section id="tab-overview" class="panel">
+      <div class="subbar">
+        <div class="subbar-group">
+          <button id="scopeAllBtn" class="primary">全部場次</button>
+          <button id="scopeSeasonBtn" class="ghost">個別賽季</button>
+          <select id="overviewEventSelect" class="hidden"></select>
+          <select id="overviewGameSelect" class="hidden"></select>
+        </div>
+        <div class="muted" id="overviewScopeLabel">目前檢視：全部場次</div>
+      </div>
+      <div class="cards" id="overviewCards"></div>
+
+      <div id="seasonEventsSummaryWrap" class="hidden">
+        <div class="section-title">本賽季各賽事數據一覽（點擊可切換檢視該賽事）</div>
+        <table>
+          <thead>
+            <tr>
+              <th class="left">賽事名稱</th>
+              <th>場次</th>
+              <th>戰績</th>
+              <th>PPG</th>
+              <th>FG%</th>
+              <th>2P%</th>
+              <th>3P%</th>
+              <th>FT%</th>
+              <th>RPG</th>
+              <th>APG</th>
+              <th>SPG</th>
+              <th>BPG</th>
+              <th>TPG</th>
+              <th>FPG</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="seasonEventsSummaryBody"></tbody>
+        </table>
+      </div>
+
+      <div id="overviewGameBox" class="game-detail hidden" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- 比賽紀錄 -->
+    <section id="tab-games" class="panel hidden">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">賽季 / 賽事 / 賽程</th>
+            <th class="left">日期</th>
+            <th class="left">對手</th>
+            <th>結果</th>
+            <th>比分</th>
+            <th>2P%</th>
+            <th>3P%</th>
+            <th>FT%</th>
+            <th>籃板</th>
+            <th>助攻</th>
+            <th>抄截</th>
+            <th>阻攻</th>
+            <th>失誤</th>
+            <th>犯規</th>
+            <th>明細</th>
+            <th class="auth-only hidden">操作</th>
+          </tr>
+        </thead>
+        <tbody id="gamesBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 球員數據 -->
+    <section id="tab-players" class="panel hidden">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">背號 / 球員</th>
+            <th>出賽</th>
+            <th>得分</th><th>PPG</th>
+            <th>2PM/2PA</th><th>2P%</th>
+            <th>3PM/3PA</th><th>3P%</th>
+            <th>FTM/FTA</th><th>FT%</th>
+            <th>FG%</th>
+            <th>籃板</th><th>RPG</th>
+            <th>助攻</th><th>APG</th>
+            <th>抄截</th><th>SPG</th>
+            <th>阻攻</th><th>BPG</th>
+            <th>失誤</th><th>TPG</th>
+            <th>犯規</th><th>FPG</th>
+            <th>EFF</th>
+            <th>DD</th><th>TD</th>
+          </tr>
+        </thead>
+        <tbody id="playersBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 個人數據與排名 -->
+    <section id="tab-leaders" class="panel hidden">
+      <div class="subbar">
+        <div class="subbar-group">
+          <label class="muted">範圍：
+            <select id="leadersScopeSelect">
+              <option value="season_event">目前賽季＋目前賽事篩選</option>
+              <option value="season_all">目前賽季全部賽事</option>
+              <option value="all">全部賽季</option>
+            </select>
+          </label>
+          <label class="muted">命中率最低出手門檻：
+            <input type="number" id="minAttInput" min="0" value="5" style="width:74px;" />
+          </label>
+        </div>
+        <div class="muted">Double-Double / Triple-Double 以得分、籃板、助攻、抄截、阻攻五項達雙位數計算</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th class="left">球員</th>
+            <th>GP</th>
+            <th>DD</th>
+            <th>TD</th>
+            <th>PPG</th>
+            <th>RPG</th>
+            <th>APG</th>
+            <th>SPG</th>
+            <th>BPG</th>
+            <th>EFF</th>
+            <th>FG%</th>
+            <th>2P%</th>
+            <th>3P%</th>
+            <th>FT%</th>
+            <th>TPG</th>
+          </tr>
+        </thead>
+        <tbody id="leadersBody"></tbody>
+      </table>
+
+      <div class="rank-grid" id="rankCards"></div>
+    </section>
+
+    <!-- 賽後登錄 / 修改 -->
+    <section id="tab-entry" class="panel hidden">
+      <div class="subbar">
+        <h3 style="margin:0;" id="entryTitle">新增比賽（輸入命中/出手自動算得分與命中率）</h3>
+        <button id="cancelEditBtn" class="ghost hidden">取消編輯並切回新增</button>
+      </div>
+      <div class="row-grid">
+        <label>所屬賽季
+          <select id="entrySeasonSelect"></select>
+        </label>
+        <label>所屬賽事（盃賽/聯賽）
+          <select id="entryEventSelect"></select>
+        </label>
+        <label>日期 <input type="date" id="gameDate" /></label>
+        <label>對手 <input type="text" id="gameOpponent" placeholder="例：電機系籃" /></label>
+        <label>對手得分 <input type="number" id="gameOppPts" min="0" value="0" /></label>
+        <label>我方得分（自動） <input type="number" id="gameTeamPtsAuto" readonly /></label>
+        <label>全隊犯規（自動） <input type="number" id="gameTeamPfAuto" readonly /></label>
+      </div>
+      <div class="row-grid">
+        <label>快速新增本季賽事（若上方沒有） <input type="text" id="quickEventName" placeholder="例：OBA例行賽、新生盃、大交盃" /></label>
+        <label style="align-self:end;"><button id="quickAddEventBtn" type="button">加入此賽事並選取</button></label>
+      </div>
+      <div class="subbar">
+        <div class="muted" id="entrySortHint">已依上場頻率（本季出賽場次高→低）排序，方便快速輸入。</div>
+        <div class="subbar-group">
+          <button id="selectAllPlayBtn" type="button" class="ghost">全選上場</button>
+          <button id="clearAllPlayBtn" type="button" class="ghost">全部取消上場</button>
+          <span class="pill" id="playedCountPill">已選上場：0 人</span>
+        </div>
+      </div>
+      <div class="cards" id="entryLiveSummary" style="margin-bottom:14px;"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>上場</th>
+            <th class="left">球員</th>
+            <th>2PM</th><th>2PA</th><th>2P%</th>
+            <th>3PM</th><th>3PA</th><th>3P%</th>
+            <th>FTM</th><th>FTA</th><th>FT%</th>
+            <th>籃板</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th>
+            <th>得分</th>
+          </tr>
+        </thead>
+        <tbody id="entryBody"></tbody>
+      </table>
+      <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button id="saveGameBtn" class="primary">儲存比賽紀錄</button>
+        <span id="entryMsg" class="muted"></span>
+      </div>
+    </section>
+
+    <!-- 名單與賽事 -->
+    <section id="tab-roster" class="panel hidden">
+      <h3 style="margin-top:0;">賽季與賽事管理</h3>
+      <div class="row-grid">
+        <label>新增賽季名稱 <input type="text" id="newSeasonLabel" placeholder="例：115-1、115-2" /></label>
+        <label style="align-self:end; display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="addSeasonBtn" class="primary" type="button">新增賽季</button>
+          <button id="deleteSeasonBtn" class="danger" type="button">刪除目前賽季</button>
+        </label>
+      </div>
+
+      <div class="section-title">本賽季賽事清單（可新增、修改打錯的名稱、刪除）</div>
+      <div class="row-grid">
+        <label>新增賽事名稱 <input type="text" id="newEventName" placeholder="例：OBA例行賽、新生盃、大航盃" /></label>
+        <label style="align-self:end;"><button id="addEventBtn" class="primary" type="button">新增賽事</button></label>
+      </div>
+      <table style="margin-bottom:20px;">
+        <thead><tr><th class="left">賽事名稱（可直接修改）</th><th>場次</th><th>操作</th></tr></thead>
+        <tbody id="eventsManageBody"></tbody>
+      </table>
+
+      <h3 style="margin-top:12px;">球員名單與背號</h3>
+      <div class="row-grid">
+        <label>球員姓名 <input type="text" id="newPlayerName" placeholder="姓名" /></label>
+        <label>系級/備註 <input type="text" id="newPlayerGrad" placeholder="例：運科三" /></label>
+        <label>本季背號 <input type="text" id="newPlayerNum" placeholder="例：23" /></label>
+        <label style="align-self:end;"><button id="addPlayerBtn" class="primary" type="button">新增球員</button></label>
+      </div>
+      <table>
+        <thead><tr><th class="left">姓名</th><th class="left">系級</th><th>背號</th><th>操作</th></tr></thead>
+        <tbody id="rosterBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- 登入視窗 -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal">
+      <h3 style="margin:0;">管理員登入</h3>
+      <div class="muted">登入後即可新增賽季、管理賽事、調整名單背號與登錄／修改賽後數據。</div>
+      <input type="email" id="loginEmail" placeholder="管理員 Email" />
+      <input type="password" id="loginPassword" placeholder="密碼" />
+      <div class="err" id="loginError"></div>
+      <div class="modal-actions">
+        <button id="cancelLoginBtn">取消</button>
+        <button id="submitLoginBtn" class="primary">登入</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAma1hBEOtFVdJC6qRq2-dwwvVjrHMJRpM",
+      authDomain: "tnt-dts-basketball.firebaseapp.com",
+      projectId: "tnt-dts-basketball",
+      storageBucket: "tnt-dts-basketball.firebasestorage.app",
+      messagingSenderId: "741298614486",
+      appId: "1:741298614486:web:db09feed66d90e0f991977",
+      measurementId: "G-N82G6032HH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const state = {
+      user: null,
+      seasons: [],
+      events: [],
+      players: {},
+      rosters: {},
+      games: [],
+      currentSeason: "",
+      currentEventFilter: "",
+      overviewScope: "all",
+      overviewEventId: "",
+      overviewGameId: "",
+      currentTab: "overview",
+      expandedGameId: null,
+      editingGameId: null
+    };
+
+    const n = (v) => Math.max(0, Number(v) || 0);
+    const pct = (m, a) => (a > 0 ? ((m / a) * 100).toFixed(1) + "%" : "-");
+    const pctNum = (m, a) => (a > 0 ? (m / a) * 100 : null);
+
+    function hasAnyStat(c) {
+      return (c.fg2a + c.fg3a + c.fta + c.reb + c.ast + c.stl + c.blk + c.tov + c.pf + c.pts) > 0;
+    }
+
+    function isPlayedRow(r) {
+      if (typeof r.played === "boolean") return r.played;
+      return hasAnyStat(calcPlayerRow(r));
+    }
+
+    function calcPlayerRow(r) {
+      const fg2m = n(r.fg2m), fg2a = n(r.fg2a);
+      const fg3m = n(r.fg3m), fg3a = n(r.fg3a);
+      const ftm  = n(r.ftm),  fta  = n(r.fta);
+      const reb  = n(r.reb);
+      const ast  = n(r.ast);
+      const stl  = n(r.stl);
+      const blk  = n(r.blk);
+      const tov  = n(r.tov);
+      const pf   = n(r.pf);
+      const pts  = fg2m * 2 + fg3m * 3 + ftm;
+      const fgm  = fg2m + fg3m;
+      const fga  = fg2a + fg3a;
+      const catsOver10 = [pts, reb, ast, stl, blk].filter(v => v >= 10).length;
+      const eff = (pts + reb + ast + stl + blk) - ((fga - fgm) + (fta - ftm) + tov);
+      return {
+        pid: r.pid,
+        played: typeof r.played === "boolean" ? r.played : (pts + fg2a + fg3a + fta + reb + ast + stl + blk + tov + pf) > 0,
+        fg2m, fg2a, fg3m, fg3a, ftm, fta, fgm, fga,
+        reb, ast, stl, blk, tov, pf, pts, eff,
+        isDD: catsOver10 >= 2,
+        isTD: catsOver10 >= 3,
+        fg2Pct: pct(fg2m, fg2a),
+        fg3Pct: pct(fg3m, fg3a),
+        ftPct:  pct(ftm, fta),
+        fgPct:  pct(fgm, fga),
+        invalid: fg2m > fg2a || fg3m > fg3a || ftm > fta
+      };
+    }
+
+    function sortBoxActiveFirst(box = []) {
+      return [...box].sort((a, b) => {
+        const pa = isPlayedRow(a) ? 1 : 0;
+        const pb = isPlayedRow(b) ? 1 : 0;
+        if (pb !== pa) return pb - pa;
+        const ca = calcPlayerRow(a);
+        const cb = calcPlayerRow(b);
+        const aa = hasAnyStat(ca) ? 1 : 0;
+        const ab = hasAnyStat(cb) ? 1 : 0;
+        if (ab !== aa) return ab - aa;
+        if (cb.pts !== ca.pts) return cb.pts - ca.pts;
+        const na = state.players[a.pid]?.name || a.pid || "";
+        const nb = state.players[b.pid]?.name || b.pid || "";
+        return na.localeCompare(nb, "zh-Hant");
+      });
+    }
+
+    function renderBoxRowsHtml(box = []) {
+      const visible = sortBoxActiveFirst(box).filter(r => isPlayedRow(r) || hasAnyStat(calcPlayerRow(r)));
+      if (!visible.length) {
+        return `<tr><td colspan="14" class="muted">尚無上場球員數據</td></tr>`;
+      }
+      return visible.map(r => {
+        const c = calcPlayerRow(r);
+        const name = state.players[r.pid]?.name || r.pid;
+        return `<tr>
+          <td class="left">${name}${hasAnyStat(c) ? '<span class="pill pill-gp">有數據</span>' : '<span class="pill pill-dnp">上場</span>'}</td>
+          <td>${c.fg2m}/${c.fg2a}</td><td>${c.fg2Pct}</td>
+          <td>${c.fg3m}/${c.fg3a}</td><td>${c.fg3Pct}</td>
+          <td>${c.ftm}/${c.fta}</td><td>${c.ftPct}</td>
+          <td>${c.reb}</td><td>${c.ast}</td><td>${c.stl}</td><td>${c.blk}</td><td>${c.tov}</td><td>${c.pf}</td>
+          <td><strong>${c.pts}</strong></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function sumBox(box = []) {
+      const acc = {
+        fg2m: 0, fg2a: 0, fg3m: 0, fg3a: 0, ftm: 0, fta: 0, fgm: 0, fga: 0,
+        reb: 0, ast: 0, stl: 0, blk: 0, tov: 0, pf: 0, pts: 0
+      };
+      for (const row of box) {
+        if (!isPlayedRow(row)) continue;
+        const c = calcPlayerRow(row);
+        acc.fg2m += c.fg2m; acc.fg2a += c.fg2a;
+        acc.fg3m += c.fg3m; acc.fg3a += c.fg3a;
+        acc.ftm  += c.ftm;  acc.fta  += c.fta;
+        acc.fgm  += c.fgm;  acc.fga  += c.fga;
+        acc.reb  += c.reb;  acc.ast  += c.ast;
+        acc.stl  += c.stl;  acc.blk  += c.blk;
+        acc.tov  += c.tov;  acc.pf   += c.pf;
+        acc.pts  += c.pts;
+      }
+      acc.fg2Pct = pct(acc.fg2m, acc.fg2a);
+      acc.fg3Pct = pct(acc.fg3m, acc.fg3a);
+      acc.ftPct  = pct(acc.ftm,  acc.fta);
+      acc.fgPct  = pct(acc.fgm,  acc.fga);
+      return acc;
+    }
+
+    function seasonLabel(seasonId) {
+      return state.seasons.find(s => s.id === seasonId)?.label || seasonId || "未指定賽季";
+    }
+
+    function eventLabel(eventId, fallbackName = "") {
+      if (!eventId) return fallbackName || "未分類賽事";
+      return state.events.find(e => e.id === eventId)?.name || fallbackName || "未分類賽事";
+    }
+
+    function seasonEvents(seasonId = state.currentSeason) {
+      return state.events.filter(e => e.seasonId === seasonId);
+    }
+
+    function buildScheduleMap() {
+      const byGroup = {};
+      const asc = [...state.games].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      for (const g of asc) {
+        const key = `${g.seasonId || ""}__${g.eventId || ""}`;
+        byGroup[key] = (byGroup[key] || 0) + 1;
+        g._eventRound = byGroup[key];
+      }
+    }
+
+    function computePlayerAppearanceCounts(seasonId = "") {
+      const counts = {};
+      const pool = seasonId
+        ? state.games.filter(g => g.seasonId === seasonId)
+        : state.games;
+      for (const g of pool) {
+        for (const r of (g.box || [])) {
+          if (isPlayedRow(r)) {
+            counts[r.pid] = (counts[r.pid] || 0) + 1;
+          }
+        }
+      }
+      return counts;
+    }
+
+    function setAuthUI() {
+      const loggedIn = !!state.user;
+      document.getElementById("authStatus").textContent = loggedIn
+        ? `已登入：${state.user.email}`
+        : "尚未登入（唯讀模式）";
+      document.getElementById("openLoginBtn").classList.toggle("hidden", loggedIn);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !loggedIn);
+      document.querySelectorAll(".auth-only").forEach(el => el.classList.toggle("hidden", !loggedIn));
+      if (!loggedIn && (state.currentTab === "entry" || state.currentTab === "roster")) {
+        resetEditMode();
+        switchTab("overview");
+      }
+    }
+
+    function switchTab(tab) {
+      state.currentTab = tab;
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["overview", "games", "players", "leaders", "entry", "roster"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "entry") renderEntryForm();
+      if (tab === "roster") renderRosterAndEvents();
+      if (tab === "leaders") renderLeaders();
+    }
+
+    async function loadData() {
+      const [sSnap, eSnap, pSnap, rSnap, gSnap] = await Promise.all([
+        getDocs(collection(db, "seasons")),
+        getDocs(collection(db, "events")),
+        getDocs(collection(db, "players")),
+        getDocs(collection(db, "rosters")),
+        getDocs(collection(db, "games"))
+      ]);
+      state.seasons = sSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.events = eSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.players = {};
+      pSnap.docs.forEach(d => { state.players[d.id] = { id: d.id, ...d.data() }; });
+      state.rosters = {};
+      rSnap.docs.forEach(d => { state.rosters[d.id] = d.data(); });
+      state.games = gSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      buildScheduleMap();
+
+      if (!state.seasons.some(s => s.id === state.currentSeason)) {
+        state.currentSeason = state.seasons[0]?.id || "";
+      }
+      renderHeaderSelects();
+      renderAll();
+    }
+
+    function renderHeaderSelects() {
+      const opts = state.seasons.length
+        ? state.seasons.map(s => `<option value="${s.id}">${s.label || s.id}</option>`).join("")
+        : `<option value="">尚未建立賽季</option>`;
+      const sel = document.getElementById("seasonSelect");
+      sel.innerHTML = opts;
+      sel.value = state.currentSeason;
+
+      const evs = seasonEvents(state.currentSeason);
+      const evSel = document.getElementById("eventFilterSelect");
+      evSel.innerHTML = `<option value="">全部賽事</option>` +
+        evs.map(e => `<option value="${e.id}">${e.name}</option>`).join("");
+      if (state.currentEventFilter && !evs.some(e => e.id === state.currentEventFilter)) {
+        state.currentEventFilter = "";
+      }
+      evSel.value = state.currentEventFilter;
+
+      const entrySeasonSel = document.getElementById("entrySeasonSelect");
+      entrySeasonSel.innerHTML = opts;
+      if (!state.seasons.some(s => s.id === entrySeasonSel.value)) {
+        entrySeasonSel.value = state.currentSeason;
+      }
+      renderEntryEventSelect();
+    }
+
+    function renderEntryEventSelect(preferredEventId = null) {
+      const sid = document.getElementById("entrySeasonSelect").value || state.currentSeason;
+      const evs = seasonEvents(sid);
+      const entryEvSel = document.getElementById("entryEventSelect");
+      entryEvSel.innerHTML = `<option value="">未指定賽事</option>` +
+        evs.map(e => `<option value="${e.id}">${e.name}</option>`).join("");
+      if (preferredEventId !== null) {
+        entryEvSel.value = preferredEventId || "";
+      } else if (state.currentEventFilter && evs.some(e => e.id === state.currentEventFilter)) {
+        entryEvSel.value = state.currentEventFilter;
+      }
+    }
+
+    function filteredSeasonGames(seasonId = state.currentSeason, eventId = state.currentEventFilter) {
+      return state.games.filter(g => {
+        if (g.seasonId !== seasonId) return false;
+        if (eventId && g.eventId !== eventId) return false;
+        return true;
+      });
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderGames();
+      renderPlayers();
+      renderLeaders();
+      if (state.currentTab === "entry") renderEntryForm();
+      if (state.currentTab === "roster") renderRosterAndEvents();
+    }
+
+    function renderOverview() {
+      const isAll = state.overviewScope === "all";
+      document.getElementById("scopeAllBtn").className = isAll ? "primary" : "ghost";
+      document.getElementById("scopeSeasonBtn").className = !isAll ? "primary" : "ghost";
+
+      const evSel = document.getElementById("overviewEventSelect");
+      const gameSel = document.getElementById("overviewGameSelect");
+      const basePool = isAll ? state.games : state.games.filter(g => g.seasonId === state.currentSeason);
+
+      const eventPool = isAll ? state.events : seasonEvents(state.currentSeason);
+      evSel.classList.toggle("hidden", isAll || eventPool.length === 0);
+      evSel.innerHTML = `<option value="">${seasonLabel(state.currentSeason)} 全部賽事</option>` +
+        eventPool.map(e => `<option value="${e.id}">${e.name}</option>`).join("");
+      if (state.overviewEventId && !eventPool.some(e => e.id === state.overviewEventId)) {
+        state.overviewEventId = "";
+      }
+      evSel.value = state.overviewEventId;
+
+      const afterEventPool = (!isAll && state.overviewEventId)
+        ? basePool.filter(g => g.eventId === state.overviewEventId)
+        : basePool;
+
+      gameSel.classList.toggle("hidden", afterEventPool.length === 0);
+      gameSel.innerHTML = `<option value="">${state.overviewEventId ? "該賽事全部場次" : (isAll ? "全部賽事彙總" : "該賽季全部場次")}</option>` +
+        afterEventPool.map(g => `<option value="${g.id}">${eventLabel(g.eventId, g.eventName)} · 第${g._eventRound || "?"}場（${g.date || ""} vs ${g.opponent || ""}）</option>`).join("");
+      if (state.overviewGameId && !afterEventPool.some(g => g.id === state.overviewGameId)) {
+        state.overviewGameId = "";
+      }
+      gameSel.value = state.overviewGameId;
+
+      const targetGames = state.overviewGameId
+        ? afterEventPool.filter(g => g.id === state.overviewGameId)
+        : afterEventPool;
+
+      const gp = targetGames.length;
+      const wins = targetGames.filter(g => (g.teamPts ?? sumBox(g.box).pts) > (g.oppPts ?? 0)).length;
+      const totals = sumBox(targetGames.flatMap(g => g.box || []));
+      const avg = (v) => (gp ? (v / gp).toFixed(1) : "0.0");
+
+      if (state.overviewGameId && targetGames[0]) {
+        const g = targetGames[0];
+        document.getElementById("overviewScopeLabel").textContent =
+          `目前檢視：${seasonLabel(g.seasonId)} · ${eventLabel(g.eventId, g.eventName)} · 第${g._eventRound || "?"}場（vs ${g.opponent || ""}）`;
+      } else if (isAll) {
+        document.getElementById("overviewScopeLabel").textContent = `目前檢視：全部場次（共 ${gp} 場）`;
+      } else if (state.overviewEventId) {
+        document.getElementById("overviewScopeLabel").textContent =
+          `目前檢視：${seasonLabel(state.currentSeason)} · ${eventLabel(state.overviewEventId)}（共 ${gp} 場）`;
+      } else {
+        document.getElementById("overviewScopeLabel").textContent =
+          `目前檢視：${seasonLabel(state.currentSeason)} 全部賽事（共 ${gp} 場）`;
+      }
+
+      document.getElementById("overviewCards").innerHTML = `
+        <div class="card"><div class="label">戰績</div><div class="val">${wins}W - ${gp - wins}L</div></div>
+        <div class="card"><div class="label">${gp === 1 ? "單場得分" : "場均得分"}</div><div class="val">${gp === 1 ? totals.pts : avg(totals.pts)}</div></div>
+        <div class="card"><div class="label">投籃命中率</div><div class="val">${totals.fgPct}</div></div>
+        <div class="card"><div class="label">2 分命中率</div><div class="val">${totals.fg2Pct}</div></div>
+        <div class="card"><div class="label">3 分命中率</div><div class="val">${totals.fg3Pct}</div></div>
+        <div class="card"><div class="label">罰球命中率</div><div class="val">${totals.ftPct}</div></div>
+        <div class="card"><div class="label">${gp === 1 ? "籃板" : "場均籃板"}</div><div class="val">${gp === 1 ? totals.reb : avg(totals.reb)}</div></div>
+        <div class="card"><div class="label">${gp === 1 ? "助攻" : "場均助攻"}</div><div class="val">${gp === 1 ? totals.ast : avg(totals.ast)}</div></div>
+        <div class="card"><div class="label">${gp === 1 ? "抄截" : "場均抄截"}</div><div class="val">${gp === 1 ? totals.stl : avg(totals.stl)}</div></div>
+        <div class="card"><div class="label">${gp === 1 ? "阻攻" : "場均阻攻"}</div><div class="val">${gp === 1 ? totals.blk : avg(totals.blk)}</div></div>
+        <div class="card"><div class="label">${gp === 1 ? "失誤" : "場均失誤"}</div><div class="val">${gp === 1 ? totals.tov : avg(totals.tov)}</div></div>
+        <div class="card"><div class="label">${gp === 1 ? "犯規" : "場均犯規"}</div><div class="val">${gp === 1 ? totals.pf : avg(totals.pf)}</div></div>
+      `;
+
+      const summaryWrap = document.getElementById("seasonEventsSummaryWrap");
+      if (!isAll && state.currentSeason) {
+        const sGames = state.games.filter(g => g.seasonId === state.currentSeason);
+        const groups = [];
+        const evs = seasonEvents(state.currentSeason);
+        for (const ev of evs) {
+          groups.push({ id: ev.id, name: ev.name, games: sGames.filter(g => g.eventId === ev.id) });
+        }
+        const uncategorized = sGames.filter(g => !g.eventId || !evs.some(e => e.id === g.eventId));
+        if (uncategorized.length) {
+          groups.push({ id: "__none__", name: "未分類賽事", games: uncategorized });
+        }
+        summaryWrap.classList.remove("hidden");
+        document.getElementById("seasonEventsSummaryBody").innerHTML = groups.length ? groups.map(grp => {
+          const gCount = grp.games.length;
+          const wCount = grp.games.filter(g => (g.teamPts ?? sumBox(g.box).pts) > (g.oppPts ?? 0)).length;
+          const sum = sumBox(grp.games.flatMap(g => g.box || []));
+          const a = (v) => (gCount ? (v / gCount).toFixed(1) : "0.0");
+          const canSelect = grp.id !== "__none__";
+          return `
+            <tr>
+              <td class="left"><strong>${grp.name}</strong></td>
+              <td>${gCount}</td>
+              <td>${wCount}W - ${gCount - wCount}L</td>
+              <td>${a(sum.pts)}</td>
+              <td>${sum.fgPct}</td>
+              <td>${sum.fg2Pct}</td>
+              <td>${sum.fg3Pct}</td>
+              <td>${sum.ftPct}</td>
+              <td>${a(sum.reb)}</td>
+              <td>${a(sum.ast)}</td>
+              <td>${a(sum.stl)}</td>
+              <td>${a(sum.blk)}</td>
+              <td>${a(sum.tov)}</td>
+              <td>${a(sum.pf)}</td>
+              <td>${canSelect ? `<button onclick="window.__pickOverviewEvent('${grp.id}')">看此賽事</button>` : "-"}</td>
+            </tr>
+          `;
+        }).join("") : `<tr><td colspan="15" class="muted">本賽季尚未建立賽事</td></tr>`;
+      } else {
+        summaryWrap.classList.add("hidden");
+      }
+
+      const boxEl = document.getElementById("overviewGameBox");
+      if (state.overviewGameId && targetGames[0]) {
+        const g = targetGames[0];
+        boxEl.classList.remove("hidden");
+        boxEl.innerHTML = `
+          <strong>${seasonLabel(g.seasonId)} · ${eventLabel(g.eventId, g.eventName)} · 第${g._eventRound || "?"}場（${g.date || "-"} vs ${g.opponent || "-"}｜${g.teamPts ?? sumBox(g.box).pts} : ${g.oppPts ?? 0}）</strong>
+          <table style="margin-top:8px;">
+            <thead><tr><th class="left">球員</th><th>2PM/2PA</th><th>2P%</th><th>3PM/3PA</th><th>3P%</th><th>FTM/FTA</th><th>FT%</th><th>籃板</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th><th>得分</th></tr></thead>
+            <tbody>${renderBoxRowsHtml(g.box || [])}</tbody>
+          </table>
+        `;
+      } else {
+        boxEl.classList.add("hidden");
+      }
+    }
+
+    function renderGames() {
+      const games = filteredSeasonGames();
+      const tbody = document.getElementById("gamesBody");
+      const loggedIn = !!state.user;
+      if (!games.length) {
+        tbody.innerHTML = `<tr><td colspan="16" class="muted">此條件下尚無比賽紀錄</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = games.map(g => {
+        const s = sumBox(g.box || []);
+        const teamPts = g.teamPts ?? s.pts;
+        const oppPts = g.oppPts ?? 0;
+        const isWin = teamPts > oppPts;
+        const detailOpen = state.expandedGameId === g.id;
+        const sName = seasonLabel(g.seasonId);
+        const eName = eventLabel(g.eventId, g.eventName);
+        const scheduleTag = `${sName} · ${eName} · 第${g._eventRound || "?"}場`;
+        const playedCnt = (g.box || []).filter(r => isPlayedRow(r)).length;
+        const detailHtml = detailOpen ? `
+          <tr><td colspan="16" class="left">
+            <div class="game-detail">
+              <strong>${scheduleTag} 明細</strong>（上場 ${playedCnt} 人｜籃板 ${s.reb} / 助攻 ${s.ast} / 抄截 ${s.stl} / 阻攻 ${s.blk} / 失誤 ${s.tov} / 犯規 ${g.teamPf ?? s.pf}）
+              <table style="margin-top:8px;">
+                <thead><tr><th class="left">球員</th><th>2PM/2PA</th><th>2P%</th><th>3PM/3PA</th><th>3P%</th><th>FTM/FTA</th><th>FT%</th><th>籃板</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th><th>得分</th></tr></thead>
+                <tbody>${renderBoxRowsHtml(g.box || [])}</tbody>
+              </table>
+            </div>
+          </td></tr>` : "";
+        return `
+          <tr>
+            <td class="left">
+              <span class="pill">${sName}</span>
+              <span class="pill pill-event">${eName} · 第${g._eventRound || "?"}場</span>
+            </td>
+            <td class="left">${g.date || "-"}</td>
+            <td class="left">${g.opponent || "-"}</td>
+            <td class="${isWin ? "win" : "loss"}">${isWin ? "W" : "L"}</td>
+            <td>${teamPts} : ${oppPts}</td>
+            <td>${s.fg2Pct}</td>
+            <td>${s.fg3Pct}</td>
+            <td>${s.ftPct}</td>
+            <td>${s.reb}</td>
+            <td>${s.ast}</td>
+            <td>${s.stl}</td>
+            <td>${s.blk}</td>
+            <td>${s.tov}</td>
+            <td>${g.teamPf ?? s.pf}</td>
+            <td><button onclick="window.__toggleGame('${g.id}')">${detailOpen ? "收合" : "展開"}</button></td>
+            <td class="auth-only ${loggedIn ? "" : "hidden"}">
+              <button onclick="window.__editGame('${g.id}')">編輯</button>
+              <button class="danger" onclick="window.__deleteGame('${g.id}')">刪除</button>
+            </td>
+          </tr>
+          ${detailHtml}
+        `;
+      }).join("");
+    }
+
+    function aggregatePlayers(gamesList) {
+      const map = {};
+      for (const g of gamesList) {
+        for (const r of (g.box || [])) {
+          if (!isPlayedRow(r)) continue;
+          const c = calcPlayerRow(r);
+          if (!map[r.pid]) {
+            map[r.pid] = {
+              pid: r.pid, gp: 0, pts: 0, effSum: 0, dd: 0, td: 0,
+              fg2m: 0, fg2a: 0, fg3m: 0, fg3a: 0, ftm: 0, fta: 0, fgm: 0, fga: 0,
+              reb: 0, ast: 0, stl: 0, blk: 0, tov: 0, pf: 0
+            };
+          }
+          const m = map[r.pid];
+          m.gp += 1; m.pts += c.pts; m.effSum += c.eff;
+          if (c.isDD) m.dd += 1;
+          if (c.isTD) m.td += 1;
+          m.fg2m += c.fg2m; m.fg2a += c.fg2a;
+          m.fg3m += c.fg3m; m.fg3a += c.fg3a;
+          m.ftm  += c.ftm;  m.fta  += c.fta;
+          m.fgm  += c.fgm;  m.fga  += c.fga;
+          m.reb  += c.reb;  m.ast  += c.ast;
+          m.stl  += c.stl;  m.blk  += c.blk;
+          m.tov  += c.tov;  m.pf   += c.pf;
+        }
+      }
+      return Object.values(map).map(m => ({
+        ...m,
+        ppg: m.pts / m.gp,
+        rpg: m.reb / m.gp,
+        apg: m.ast / m.gp,
+        spg: m.stl / m.gp,
+        bpg: m.blk / m.gp,
+        tpg: m.tov / m.gp,
+        fpg: m.pf  / m.gp,
+        effAvg: m.effSum / m.gp,
+        fgPctNum: pctNum(m.fgm, m.fga),
+        fg2PctNum: pctNum(m.fg2m, m.fg2a),
+        fg3PctNum: pctNum(m.fg3m, m.fg3a),
+        ftPctNum: pctNum(m.ftm, m.fta)
+      }));
+    }
+
+    function renderPlayers() {
+      const roster = state.rosters[state.currentSeason] || {};
+      const rows = aggregatePlayers(filteredSeasonGames()).sort((a, b) => b.pts - a.pts);
+      const tbody = document.getElementById("playersBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="26" class="muted">尚無球員出賽數據</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(m => {
+        const p = state.players[m.pid];
+        const num = roster[m.pid] ? `#${roster[m.pid]} ` : "";
+        return `
+          <tr>
+            <td class="left">${num}${p?.name || m.pid}</td>
+            <td>${m.gp}</td>
+            <td><strong>${m.pts}</strong></td><td>${m.ppg.toFixed(1)}</td>
+            <td>${m.fg2m}/${m.fg2a}</td><td>${pct(m.fg2m, m.fg2a)}</td>
+            <td>${m.fg3m}/${m.fg3a}</td><td>${pct(m.fg3m, m.fg3a)}</td>
+            <td>${m.ftm}/${m.fta}</td><td>${pct(m.ftm, m.fta)}</td>
+            <td>${pct(m.fgm, m.fga)}</td>
+            <td>${m.reb}</td><td>${m.rpg.toFixed(1)}</td>
+            <td>${m.ast}</td><td>${m.apg.toFixed(1)}</td>
+            <td>${m.stl}</td><td>${m.spg.toFixed(1)}</td>
+            <td>${m.blk}</td><td>${m.bpg.toFixed(1)}</td>
+            <td>${m.tov}</td><td>${m.tpg.toFixed(1)}</td>
+            <td>${m.pf}</td><td>${m.fpg.toFixed(1)}</td>
+            <td>${m.effAvg.toFixed(1)}</td>
+            <td>${m.dd}</td><td>${m.td}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderLeaders() {
+      const scope = document.getElementById("leadersScopeSelect").value;
+      const minAtt = Math.max(0, Number(document.getElementById("minAttInput").value) || 0);
+      const pool = scope === "all"
+        ? state.games
+        : scope === "season_all"
+          ? state.games.filter(g => g.seasonId === state.currentSeason)
+          : filteredSeasonGames();
+      const rows = aggregatePlayers(pool);
+      const tbody = document.getElementById("leadersBody");
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="15" class="muted">尚無個人數據</td></tr>`;
+        document.getElementById("rankCards").innerHTML = "";
+        return;
+      }
+
+      const sortedTable = [...rows].sort((a, b) => b.effAvg - a.effAvg);
+      tbody.innerHTML = sortedTable.map(m => {
+        const name = state.players[m.pid]?.name || m.pid;
+        return `
+          <tr>
+            <td class="left">${name}</td>
+            <td>${m.gp}</td>
+            <td><strong>${m.dd}</strong></td>
+            <td><strong>${m.td}</strong></td>
+            <td>${m.ppg.toFixed(1)}</td>
+            <td>${m.rpg.toFixed(1)}</td>
+            <td>${m.apg.toFixed(1)}</td>
+            <td>${m.spg.toFixed(1)}</td>
+            <td>${m.bpg.toFixed(1)}</td>
+            <td><strong>${m.effAvg.toFixed(1)}</strong></td>
+            <td>${m.fgPctNum === null ? "-" : m.fgPctNum.toFixed(1) + "%"}</td>
+            <td>${m.fg2PctNum === null ? "-" : m.fg2PctNum.toFixed(1) + "%"}</td>
+            <td>${m.fg3PctNum === null ? "-" : m.fg3PctNum.toFixed(1) + "%"}</td>
+            <td>${m.ftPctNum === null ? "-" : m.ftPctNum.toFixed(1) + "%"}</td>
+            <td>${m.tpg.toFixed(1)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const makeRankCard = (title, list, fmt, asc = false) => {
+        const ranked = [...list]
+          .filter(x => x._val !== null && Number.isFinite(x._val))
+          .sort((a, b) => asc ? a._val - b._val : b._val - a._val)
+          .slice(0, 5);
+        return `
+          <div class="rank-card">
+            <h4>${title}</h4>
+            ${ranked.length ? ranked.map((r, i) => `
+              <div class="rank-item">
+                <span>#${i + 1} ${state.players[r.pid]?.name || r.pid}</span>
+                <strong>${fmt(r._val)}</strong>
+              </div>
+            `).join("") : `<div class="muted">無符合門檻資料</div>`}
+          </div>
+        `;
+      };
+
+      const pctFilter = (r, attKey, pctKey) => (r[attKey] >= minAtt ? r[pctKey] : null);
+
+      document.getElementById("rankCards").innerHTML = [
+        makeRankCard("Double-Double 次數", rows.map(r => ({ ...r, _val: r.dd })), v => `${v} 次`),
+        makeRankCard("Triple-Double 次數", rows.map(r => ({ ...r, _val: r.td })), v => `${v} 次`),
+        makeRankCard("平均得分排名（PPG）", rows.map(r => ({ ...r, _val: r.ppg })), v => v.toFixed(1)),
+        makeRankCard("平均籃板排名（RPG）", rows.map(r => ({ ...r, _val: r.rpg })), v => v.toFixed(1)),
+        makeRankCard("平均助攻排名（APG）", rows.map(r => ({ ...r, _val: r.apg })), v => v.toFixed(1)),
+        makeRankCard("平均抄截排名（SPG）", rows.map(r => ({ ...r, _val: r.spg })), v => v.toFixed(1)),
+        makeRankCard("平均阻攻排名（BPG）", rows.map(r => ({ ...r, _val: r.bpg })), v => v.toFixed(1)),
+        makeRankCard("平均效率值排名（EFF）", rows.map(r => ({ ...r, _val: r.effAvg })), v => v.toFixed(1)),
+        makeRankCard(`投籃命中率（FG%, ≥${minAtt}投）`, rows.map(r => ({ ...r, _val: pctFilter(r, "fga", "fgPctNum") })), v => v.toFixed(1) + "%"),
+        makeRankCard(`兩分命中率（2P%, ≥${minAtt}投）`, rows.map(r => ({ ...r, _val: pctFilter(r, "fg2a", "fg2PctNum") })), v => v.toFixed(1) + "%"),
+        makeRankCard(`三分命中率（3P%, ≥${minAtt}投）`, rows.map(r => ({ ...r, _val: pctFilter(r, "fg3a", "fg3PctNum") })), v => v.toFixed(1) + "%"),
+        makeRankCard(`罰球命中率（FT%, ≥${minAtt}罰）`, rows.map(r => ({ ...r, _val: pctFilter(r, "fta", "ftPctNum") })), v => v.toFixed(1) + "%"),
+        makeRankCard("平均失誤排名（少→多）", rows.map(r => ({ ...r, _val: r.tpg })), v => v.toFixed(1), true)
+      ].join("");
+    }
+
+    function renderEntryForm(prefillBox = null) {
+      const sid = document.getElementById("entrySeasonSelect").value || state.currentSeason;
+      const roster = state.rosters[sid] || {};
+      const boxMap = {};
+      (prefillBox || []).forEach(r => { boxMap[r.pid] = r; });
+
+      const seasonCounts = computePlayerAppearanceCounts(sid);
+      const allCounts = computePlayerAppearanceCounts("");
+      const hasSeasonCounts = Object.keys(seasonCounts).length > 0;
+      const counts = hasSeasonCounts ? seasonCounts : allCounts;
+
+      const pids = [...new Set([...Object.keys(roster), ...Object.keys(boxMap)])].sort((a, b) => {
+        const ea = boxMap[a] && isPlayedRow(boxMap[a]) ? 1 : 0;
+        const eb = boxMap[b] && isPlayedRow(boxMap[b]) ? 1 : 0;
+        if (eb !== ea) return eb - ea;
+        const ca = counts[a] || 0;
+        const cb = counts[b] || 0;
+        if (cb !== ca) return cb - ca;
+        const na = state.players[a]?.name || a;
+        const nb = state.players[b]?.name || b;
+        return na.localeCompare(nb, "zh-Hant");
+      });
+
+      document.getElementById("entrySortHint").textContent = hasSeasonCounts
+        ? "已依本季上場頻率排序；取消「上場」勾選該球員不會列入出賽場次與全隊統計。"
+        : "本季尚無歷史出賽，已依全站累計上場頻率排序。";
+
+      const tbody = document.getElementById("entryBody");
+      document.getElementById("entryTitle").textContent = state.editingGameId
+        ? "修改比賽數據（儲存後會覆蓋原場次）"
+        : "新增比賽（輸入命中/出手自動算得分與命中率）";
+      document.getElementById("cancelEditBtn").classList.toggle("hidden", !state.editingGameId);
+      document.getElementById("saveGameBtn").textContent = state.editingGameId ? "更新比賽紀錄" : "儲存比賽紀錄";
+
+      if (!sid) {
+        tbody.innerHTML = `<tr><td colspan="18" class="muted">請先在「名單與賽事」建立賽季</td></tr>`;
+        return;
+      }
+      if (!pids.length) {
+        tbody.innerHTML = `<tr><td colspan="18" class="muted">本賽季尚未加入球員，請先到「名單與賽事」新增</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = pids.map(pid => {
+        const p = state.players[pid];
+        const r = boxMap[pid] || {};
+        const checked = prefillBox ? isPlayedRow(r) : true;
+        const num = roster[pid] ? `#${roster[pid]} ` : "";
+        const gp = counts[pid] || 0;
+        return `
+          <tr data-pid="${pid}" class="${checked ? "" : "dnp-row"}">
+            <td><input type="checkbox" class="play-chk" ${checked ? "checked" : ""} title="是否上場" /></td>
+            <td class="left">${num}${p?.name || pid}<span class="pill pill-gp">${gp}場</span></td>
+            <td><input class="num-mini f-2m" type="number" min="0" value="${n(r.fg2m)}" /></td>
+            <td><input class="num-mini f-2a" type="number" min="0" value="${n(r.fg2a)}" /></td>
+            <td class="v-2p">-</td>
+            <td><input class="num-mini f-3m" type="number" min="0" value="${n(r.fg3m)}" /></td>
+            <td><input class="num-mini f-3a" type="number" min="0" value="${n(r.fg3a)}" /></td>
+            <td class="v-3p">-</td>
+            <td><input class="num-mini f-ftm" type="number" min="0" value="${n(r.ftm)}" /></td>
+            <td><input class="num-mini f-fta" type="number" min="0" value="${n(r.fta)}" /></td>
+            <td class="v-ftp">-</td>
+            <td><input class="num-mini f-reb" type="number" min="0" value="${n(r.reb)}" /></td>
+            <td><input class="num-mini f-ast" type="number" min="0" value="${n(r.ast)}" /></td>
+            <td><input class="num-mini f-stl" type="number" min="0" value="${n(r.stl)}" /></td>
+            <td><input class="num-mini f-blk" type="number" min="0" value="${n(r.blk)}" /></td>
+            <td><input class="num-mini f-tov" type="number" min="0" value="${n(r.tov)}" /></td>
+            <td><input class="num-mini f-pf" type="number" min="0" value="${n(r.pf)}" /></td>
+            <td class="v-pts"><strong>0</strong></td>
+          </tr>
+        `;
+      }).join("");
+      recalcEntry();
+    }
+
+    function resetEditMode() {
+      state.editingGameId = null;
+      document.getElementById("gameOpponent").value = "";
+      document.getElementById("gameOppPts").value = "0";
+      document.getElementById("gameDate").valueAsDate = new Date();
+      document.getElementById("entryMsg").textContent = "";
+    }
+
+    function collectEntryRows() {
+      return [...document.querySelectorAll("#entryBody tr[data-pid]")].map(tr => ({
+        pid: tr.dataset.pid,
+        played: tr.querySelector(".play-chk").checked,
+        fg2m: n(tr.querySelector(".f-2m").value),
+        fg2a: n(tr.querySelector(".f-2a").value),
+        fg3m: n(tr.querySelector(".f-3m").value),
+        fg3a: n(tr.querySelector(".f-3a").value),
+        ftm:  n(tr.querySelector(".f-ftm").value),
+        fta:  n(tr.querySelector(".f-fta").value),
+        reb:  n(tr.querySelector(".f-reb").value),
+        ast:  n(tr.querySelector(".f-ast").value),
+        stl:  n(tr.querySelector(".f-stl").value),
+        blk:  n(tr.querySelector(".f-blk").value),
+        tov:  n(tr.querySelector(".f-tov").value),
+        pf:   n(tr.querySelector(".f-pf").value)
+      }));
+    }
+
+    function recalcEntry() {
+      const box = collectEntryRows();
+      const trs = [...document.querySelectorAll("#entryBody tr[data-pid]")];
+      let playedCount = 0;
+      trs.forEach((tr, idx) => {
+        const row = box[idx];
+        if (row.played) playedCount += 1;
+        tr.classList.toggle("dnp-row", !row.played);
+        const c = calcPlayerRow(row);
+        tr.querySelector(".v-2p").textContent = c.fg2Pct;
+        tr.querySelector(".v-3p").textContent = c.fg3Pct;
+        tr.querySelector(".v-ftp").textContent = c.ftPct;
+        tr.querySelector(".v-pts").innerHTML = row.played ? `<strong>${c.pts}</strong>` : `<span class="muted">DNP</span>`;
+        tr.querySelector(".f-2m").classList.toggle("warn-cell", row.played && row.fg2m > row.fg2a);
+        tr.querySelector(".f-3m").classList.toggle("warn-cell", row.played && row.fg3m > row.fg3a);
+        tr.querySelector(".f-ftm").classList.toggle("warn-cell", row.played && row.ftm > row.fta);
+      });
+      document.getElementById("playedCountPill").textContent = `已選上場：${playedCount} 人`;
+      const sum = sumBox(box);
+      document.getElementById("gameTeamPtsAuto").value = sum.pts;
+      document.getElementById("gameTeamPfAuto").value = sum.pf;
+      document.getElementById("entryLiveSummary").innerHTML = `
+        <div class="card"><div class="label">自動總得分</div><div class="val">${sum.pts}</div></div>
+        <div class="card"><div class="label">FG% / 2P% / 3P% / FT%</div><div class="val" style="font-size:14px;">${sum.fgPct} / ${sum.fg2Pct} / ${sum.fg3Pct} / ${sum.ftPct}</div></div>
+        <div class="card"><div class="label">全隊籃板</div><div class="val">${sum.reb}</div></div>
+        <div class="card"><div class="label">全隊助攻</div><div class="val">${sum.ast}</div></div>
+        <div class="card"><div class="label">全隊抄截</div><div class="val">${sum.stl}</div></div>
+        <div class="card"><div class="label">全隊阻攻</div><div class="val">${sum.blk}</div></div>
+        <div class="card"><div class="label">全隊失誤</div><div class="val">${sum.tov}</div></div>
+        <div class="card"><div class="label">全隊犯規</div><div class="val">${sum.pf}</div></div>
+      `;
+    }
+
+    function renderRosterAndEvents() {
+      const evs = seasonEvents(state.currentSeason);
+      const evBody = document.getElementById("eventsManageBody");
+      if (!state.currentSeason) {
+        evBody.innerHTML = `<tr><td colspan="3" class="muted">請先新增賽季</td></tr>`;
+      } else {
+        evBody.innerHTML = evs.length ? evs.map(ev => {
+          const cnt = state.games.filter(g => g.eventId === ev.id).length;
+          return `
+            <tr>
+              <td class="left"><input class="input-inline" id="ev-name-${ev.id}" value="${ev.name || ""}" /></td>
+              <td>${cnt}</td>
+              <td>
+                <button class="primary" onclick="window.__renameEvent('${ev.id}')">儲存修改</button>
+                <button class="danger" onclick="window.__deleteEvent('${ev.id}')">刪除</button>
+              </td>
+            </tr>
+          `;
+        }).join("") : `<tr><td colspan="3" class="muted">本賽季尚無賽事，請在上方新增</td></tr>`;
+      }
+
+      const roster = state.rosters[state.currentSeason] || {};
+      const tbody = document.getElementById("rosterBody");
+      const allPlayers = Object.values(state.players);
+      if (!state.currentSeason) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">請先新增賽季</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = allPlayers.map(p => {
+        const inSeason = Object.prototype.hasOwnProperty.call(roster, p.id);
+        return `
+          <tr>
+            <td class="left">${p.name}</td>
+            <td class="left">${p.grad || "-"}</td>
+            <td><input class="num-mini" value="${roster[p.id] || ""}" placeholder="背號" id="num-${p.id}" /></td>
+            <td>
+              <button class="primary" onclick="window.__saveRosterPlayer('${p.id}')">${inSeason ? "更新背號" : "加入本季"}</button>
+              ${inSeason ? `<button class="danger" onclick="window.__removeRosterPlayer('${p.id}')">移出</button>` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="4" class="muted">尚未新增球員</td></tr>`;
+    }
+
+    window.__pickOverviewEvent = (eventId) => {
+      state.overviewScope = "season";
+      state.overviewEventId = eventId;
+      state.overviewGameId = "";
+      renderOverview();
+    };
+    window.__renameEvent = async (eventId) => {
+      const val = document.getElementById("ev-name-" + eventId).value.trim();
+      if (!val) return;
+      await updateDoc(doc(db, "events", eventId), { name: val });
+      await loadData();
+    };
+    window.__deleteEvent = async (eventId) => {
+      const cnt = state.games.filter(g => g.eventId === eventId).length;
+      if (cnt > 0 && !confirm(`此賽事已有 ${cnt} 場比賽紀錄，確定刪除賽事名稱？`)) return;
+      await deleteDoc(doc(db, "events", eventId));
+      await loadData();
+    };
+    window.__toggleGame = (id) => {
+      state.expandedGameId = state.expandedGameId === id ? null : id;
+      renderGames();
+    };
+    window.__editGame = (id) => {
+      const g = state.games.find(x => x.id === id);
+      if (!g) return;
+      state.editingGameId = g.id;
+      document.getElementById("entrySeasonSelect").value = g.seasonId || state.currentSeason;
+      renderEntryEventSelect(g.eventId || "");
+      document.getElementById("gameDate").value = g.date || "";
+      document.getElementById("gameOpponent").value = g.opponent || "";
+      document.getElementById("gameOppPts").value = g.oppPts ?? 0;
+      document.getElementById("entryMsg").textContent = `正在修改 ${seasonLabel(g.seasonId)} · ${eventLabel(g.eventId, g.eventName)} · 第${g._eventRound || "?"}場`;
+      switchTab("entry");
+      renderEntryForm(g.box || []);
+    };
+    window.__deleteGame = async (id) => {
+      if (!confirm("確定刪除這場比賽？")) return;
+      await deleteDoc(doc(db, "games", id));
+      if (state.editingGameId === id) resetEditMode();
+      await loadData();
+    };
+    window.__saveRosterPlayer = async (pid) => {
+      const num = document.getElementById("num-" + pid).value.trim() || "0";
+      const next = { ...(state.rosters[state.currentSeason] || {}), [pid]: num };
+      await setDoc(doc(db, "rosters", state.currentSeason), next);
+      await loadData();
+    };
+    window.__removeRosterPlayer = async (pid) => {
+      const next = { ...(state.rosters[state.currentSeason] || {}) };
+      delete next[pid];
+      await setDoc(doc(db, "rosters", state.currentSeason), next);
+      await loadData();
+    };
+
+    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("seasonSelect").addEventListener("change", (e) => {
+      state.currentSeason = e.target.value;
+      state.currentEventFilter = "";
+      state.overviewEventId = "";
+      state.overviewGameId = "";
+      state.expandedGameId = null;
+      renderHeaderSelects();
+      renderAll();
+    });
+    document.getElementById("eventFilterSelect").addEventListener("change", (e) => {
+      state.currentEventFilter = e.target.value;
+      state.expandedGameId = null;
+      renderGames();
+      renderPlayers();
+      renderLeaders();
+    });
+    document.getElementById("entrySeasonSelect").addEventListener("change", () => {
+      renderEntryEventSelect("");
+      renderEntryForm();
+    });
+    document.getElementById("quickAddEventBtn").addEventListener("click", async () => {
+      const sid = document.getElementById("entrySeasonSelect").value || state.currentSeason;
+      const name = document.getElementById("quickEventName").value.trim();
+      if (!sid || !name) return;
+      const ref = await addDoc(collection(db, "events"), { seasonId: sid, name, createdAt: serverTimestamp() });
+      document.getElementById("quickEventName").value = "";
+      await loadData();
+      document.getElementById("entrySeasonSelect").value = sid;
+      renderEntryEventSelect(ref.id);
+    });
+    document.getElementById("selectAllPlayBtn").addEventListener("click", () => {
+      document.querySelectorAll("#entryBody .play-chk").forEach(chk => { chk.checked = true; });
+      recalcEntry();
+    });
+    document.getElementById("clearAllPlayBtn").addEventListener("click", () => {
+      document.querySelectorAll("#entryBody .play-chk").forEach(chk => { chk.checked = false; });
+      recalcEntry();
+    });
+    document.getElementById("cancelEditBtn").addEventListener("click", () => {
+      resetEditMode();
+      renderEntryForm();
+    });
+    document.getElementById("scopeAllBtn").addEventListener("click", () => {
+      state.overviewScope = "all";
+      state.overviewEventId = "";
+      state.overviewGameId = "";
+      renderOverview();
+    });
+    document.getElementById("scopeSeasonBtn").addEventListener("click", () => {
+      state.overviewScope = "season";
+      state.overviewEventId = "";
+      state.overviewGameId = "";
+      renderOverview();
+    });
+    document.getElementById("overviewEventSelect").addEventListener("change", (e) => {
+      state.overviewEventId = e.target.value;
+      state.overviewGameId = "";
+      renderOverview();
+    });
+    document.getElementById("overviewGameSelect").addEventListener("change", (e) => {
+      state.overviewGameId = e.target.value;
+      renderOverview();
+    });
+    document.getElementById("leadersScopeSelect").addEventListener("change", renderLeaders);
+    document.getElementById("minAttInput").addEventListener("input", renderLeaders);
+    document.getElementById("entryBody").addEventListener("input", recalcEntry);
+    document.getElementById("entryBody").addEventListener("change", recalcEntry);
+
+    document.getElementById("openLoginBtn").addEventListener("click", () => {
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("loginModal").classList.add("open");
+    });
+    document.getElementById("cancelLoginBtn").addEventListener("click", () => {
+      document.getElementById("loginModal").classList.remove("open");
+    });
+    document.getElementById("submitLoginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        document.getElementById("loginModal").classList.remove("open");
+      } catch (err) {
+        document.getElementById("loginError").textContent = "登入失敗：" + err.message;
+      }
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    document.getElementById("addSeasonBtn").addEventListener("click", async () => {
+      const label = document.getElementById("newSeasonLabel").value.trim();
+      if (!label) return;
+      const ref = await addDoc(collection(db, "seasons"), { label, createdAt: serverTimestamp() });
+      state.currentSeason = ref.id;
+      state.currentEventFilter = "";
+      document.getElementById("newSeasonLabel").value = "";
+      await loadData();
+    });
+
+    document.getElementById("deleteSeasonBtn").addEventListener("click", async () => {
+      const sid = state.currentSeason;
+      if (!sid) return;
+      const label = seasonLabel(sid);
+      const relatedGames = state.games.filter(g => g.seasonId === sid);
+      if (relatedGames.length > 0) {
+        alert(`「${label}」底下還有 ${relatedGames.length} 場比賽紀錄，請先刪除或移走比賽後再刪賽季。`);
+        return;
+      }
+      if (!confirm(`確定要刪除賽季「${label}」嗎？（會一併移除該季賽事與名單設定）`)) return;
+
+      const relatedEvents = state.events.filter(e => e.seasonId === sid);
+      await Promise.all(relatedEvents.map(e => deleteDoc(doc(db, "events", e.id))));
+      await deleteDoc(doc(db, "rosters", sid)).catch(() => {});
+      await deleteDoc(doc(db, "seasons", sid));
+
+      state.currentSeason = "";
+      state.currentEventFilter = "";
+      state.overviewEventId = "";
+      state.overviewGameId = "";
+      await loadData();
+    });
+
+    document.getElementById("addEventBtn").addEventListener("click", async () => {
+      const name = document.getElementById("newEventName").value.trim();
+      if (!name || !state.currentSeason) return;
+      await addDoc(collection(db, "events"), { seasonId: state.currentSeason, name, createdAt: serverTimestamp() });
+      document.getElementById("newEventName").value = "";
+      await loadData();
+    });
+
+    document.getElementById("addPlayerBtn").addEventListener("click", async () => {
+      const name = document.getElementById("newPlayerName").value.trim();
+      const grad = document.getElementById("newPlayerGrad").value.trim();
+      const num = document.getElementById("newPlayerNum").value.trim() || "0";
+      if (!name || !state.currentSeason) return;
+      const ref = await addDoc(collection(db, "players"), { name, grad });
+      const next = { ...(state.rosters[state.currentSeason] || {}), [ref.id]: num };
+      await setDoc(doc(db, "rosters", state.currentSeason), next);
+      document.getElementById("newPlayerName").value = "";
+      document.getElementById("newPlayerGrad").value = "";
+      document.getElementById("newPlayerNum").value = "";
+      await loadData();
+    });
+
+    document.getElementById("saveGameBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("entryMsg");
+      const seasonId = document.getElementById("entrySeasonSelect").value || state.currentSeason;
+      const eventId = document.getElementById("entryEventSelect").value || "";
+      const eventName = eventLabel(eventId, "");
+      const date = document.getElementById("gameDate").value;
+      const opponent = document.getElementById("gameOpponent").value.trim();
+      const oppPts = n(document.getElementById("gameOppPts").value);
+      const box = collectEntryRows();
+
+      if (!seasonId || !date || !opponent) {
+        msg.textContent = "請先選擇賽季並填寫日期與對手。";
+        return;
+      }
+      if (!box.some(r => r.played)) {
+        msg.textContent = "請至少勾選一位上場球員。";
+        return;
+      }
+      if (box.some(r => r.played && calcPlayerRow(r).invalid)) {
+        msg.textContent = "有上場球員的命中數大於出手數（紅框處），請先修正。";
+        return;
+      }
+      const sum = sumBox(box);
+      const payload = {
+        seasonId,
+        eventId,
+        eventName,
+        date,
+        opponent,
+        oppPts,
+        teamPts: sum.pts,
+        teamPf: sum.pf,
+        box
+      };
+
+      if (state.editingGameId) {
+        await updateDoc(doc(db, "games", state.editingGameId), payload);
+        msg.textContent = "已更新比賽紀錄！";
+      } else {
+        await addDoc(collection(db, "games"), { ...payload, createdAt: serverTimestamp() });
+        msg.textContent = "已儲存！";
+      }
+      state.currentSeason = seasonId;
+      resetEditMode();
+      await loadData();
+      switchTab("games");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      setAuthUI();
+      renderAll();
+    });
+
+    document.getElementById("gameDate").valueAsDate = new Date();
+    loadData();
+  </script>
+</body>
+</html>
